@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "执行协议",
+    "description": "把部署级执行规则注入 Agent 预设，正文在「设置 → 执行协议」里编辑并即时生效；与预设人设解耦，人设被关闭时仍然生效。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

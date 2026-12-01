@@ -1,0 +1,8 @@
+# dsh-execution-protocol bundle patch
+#
+# The Host row serves the protocol text to the settings page and to every
+# preset row that mounts `dsh-execution-protocol/preset`. The text itself lives
+# in the plugin's own settings file, not in this patch.
+- insert:
+    - id: execution-protocol
+      name: dsh-execution-protocol

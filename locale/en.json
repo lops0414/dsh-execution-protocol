@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Execution protocol",
+    "description": "Injects deployment-owned operating rules into agent presets. The text is edited under Settings → Execution protocol and applies immediately, independent of the preset persona."
+  }
+}
