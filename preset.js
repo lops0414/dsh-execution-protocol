@@ -37,6 +37,22 @@ const DEFAULT_SECTION_ORDER = 10
 const DEFAULT_CONTEXT_ORDER = 90
 
 /**
+ * Current protocol text, tolerant of a settings read failure.
+ *
+ * Prompt assembly must not fail because the settings file is temporarily
+ * unreadable: an empty text drops the contribution for that assembly, and the
+ * next one recovers when the file is readable again.
+ * @returns The stored text, or an empty string.
+ */
+function safeText() {
+  try {
+    return getText()
+  } catch {
+    return ''
+  }
+}
+
+/**
  * Register the protocol for the calling agent scope.
  *
  * @param ctx - an agent scope context; the row is mounted from an agent preset.
@@ -54,7 +70,7 @@ export function apply(ctx, config) {
     ctx.effect(() => ctx.systemPrompt.section({
       name: SECTION_NAME,
       order: order ?? DEFAULT_SECTION_ORDER,
-      text: () => getText(),
+      text: safeText,
       interpolate: false,
     }), 'execution-protocol.section()')
     return
@@ -64,7 +80,7 @@ export function apply(ctx, config) {
     ctx.effect(() => ctx.systemPrompt.context({
       name: CONTEXT_NAME,
       order: order ?? DEFAULT_CONTEXT_ORDER,
-      text: () => getText(),
+      text: safeText,
       interpolate: false,
       required: true,
     }), 'execution-protocol.context()')

@@ -90,40 +90,59 @@ function describe() {
  * @param ctx - the Host plugin context.
  */
 export function apply(ctx) {
-  ensureSeeded()
+  // A settings file or an optional route must never take the Host down: the
+  // plugin's job is to serve one editable text, so every failure here is
+  // reported and swallowed instead of rejecting the row.
+  try {
+    ensureSeeded()
+  } catch (error) {
+    ctx.logger?.error?.('dsh-execution-protocol: 无法初始化设置文件', error)
+  }
   ctx.inject(['webServer'], (webCtx) => {
-    const server = webCtx.webServer
-    if (server === undefined) return
-    ctx.effect(() => {
-      const dispose = server.register({
-        path: '/plugins/dsh-execution-protocol/settings',
-        handler: (request, response) => {
-          if (request.method === 'GET') {
-            sendJson(response, 200, describe())
-            return
-          }
-          if (request.method !== 'POST') {
-            response.statusCode = 405
-            response.setHeader('allow', 'GET, POST')
-            response.end()
-            return
-          }
-          void readJsonBody(request)
-            .then((body) => {
-              if (body?.action === 'reset') resetText()
-              else if (typeof body?.text === 'string') saveText(body.text)
-              else throw new Error('需要 { text: string } 或 { action: "reset" }')
-              ctx.logger.info('dsh-execution-protocol: 协议正文已保存')
-              sendJson(response, 200, describe())
-            })
-            .catch((error) => {
-              sendJson(response, 400, { ok: false, error: error instanceof Error ? error.message : String(error) })
-            })
-        },
+    try {
+      const server = webCtx.webServer
+      if (server === undefined) return
+      ctx.effect(() => {
+        const dispose = server.register({
+          path: '/plugins/dsh-execution-protocol/settings',
+          handler: (request, response) => {
+            try {
+              if (request.method === 'GET') {
+                sendJson(response, 200, describe())
+                return
+              }
+              if (request.method !== 'POST') {
+                response.statusCode = 405
+                response.setHeader('allow', 'GET, POST')
+                response.end()
+                return
+              }
+              void readJsonBody(request)
+                .then((body) => {
+                  if (body?.action === 'reset') resetText()
+                  else if (typeof body?.text === 'string') saveText(body.text)
+                  else throw new Error('需要 { text: string } 或 { action: "reset" }')
+                  ctx.logger?.info?.('dsh-execution-protocol: 协议正文已保存')
+                  sendJson(response, 200, describe())
+                })
+                .catch((error) => {
+                  sendJson(response, 400, { ok: false, error: error instanceof Error ? error.message : String(error) })
+                })
+            } catch (error) {
+              try {
+                sendJson(response, 500, { ok: false, error: error instanceof Error ? error.message : String(error) })
+              } catch {
+                // The response may already be settled; nothing further to do.
+              }
+            }
+          },
+        })
+        return () => {
+          dispose()
+        }
       })
-      return () => {
-        dispose()
-      }
-    })
+    } catch (error) {
+      ctx.logger?.error?.('dsh-execution-protocol: 无法注册设置路由', error)
+    }
   })
 }
