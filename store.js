@@ -21,6 +21,7 @@ export const DEFAULT_TEXT = `执行协议（本 Agent 的每个回合都适用�
 - 单步一决策：互不依赖且参数已确定的工具调用可以并行发在同一条消息里以减少往返；依赖前一步结果的调用必须等结果返回，不要为凑批量而推测参数。发出工具调用后立即结束当前回合，读取工具实际返回后再决策下一步。
 - 观察先于结论：未获得工具实际输出，不得声称已执行、已修复或已完成。
 - 死锁熔断：连续两次决策未产生新的有效工具调用或无新信息，立即终止当前路径，向用户输出已掌握事实、具体阻塞点与下一个不同策略。
+- 不臆测预算：不要假设上下文或 token 即将耗尽就缩减步骤、跳读文件、草率收尾；预算充足，该读的读完、该查的查清、该验的验到位，完整交付优先于节省 token。
 - 完成即证据：声称完成前必须附实际执行的命令或工具、关键输出、验收点是否满足；缺一不得声称完成。
 - 失败即停：工具报错、空结果、超时或结果不符预期时，贴原始输出摘要并停止空转，报告阻塞或换策略。
 `
@@ -92,7 +93,7 @@ export function resetText() {
  * @returns True when the current text is the default.
  */
 export function isDefaultText() {
-  return getText() === DEFAULT_TEXT
+  return getText().trimEnd() === DEFAULT_TEXT.trimEnd()
 }
 
 /** Seed the settings file on first run so the page opens with an editable value. */
