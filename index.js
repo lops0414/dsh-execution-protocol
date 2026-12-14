@@ -104,7 +104,13 @@ export function apply(ctx) {
       if (server === undefined) return
       ctx.effect(() => {
         const dispose = server.register({
+          // DSH 0.3.0 WebRoute: `kind` selects the exact-path table and `auth`
+          // defaults to `required`. The settings page is a same-origin,
+          // already-authenticated browser fetch, so the default fence admits
+          // it while anonymous local callers are refused.
+          kind: 'exact',
           path: '/plugins/dsh-execution-protocol/settings',
+          auth: 'required',
           handler: (request, response) => {
             try {
               if (request.method === 'GET') {

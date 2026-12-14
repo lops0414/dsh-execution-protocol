@@ -2,6 +2,8 @@
 
 A DeepSeek Harness bundle that contributes deployment-owned operating rules to an agent preset as its own prompt contribution, separate from the preset's persona. The text lives in the plugin's own settings, not in the profile patch, and is edited on **Settings → Execution protocol**.
 
+Requires DSH `^0.3.0-rc.2` (`engines.dsh`). On DSH 0.3.x the settings route is registered as an exact-path route behind the default authenticated web fence: the settings page reaches it as a same-origin signed-in fetch, anonymous local callers are refused.
+
 ## Where the text lives
 
 - Edit it under **Settings → Execution protocol**, then **Save**. The next model request uses the new text; no restart and no new session is required once this plugin version is loaded.

@@ -1,6 +1,6 @@
 {
   "name": "dsh-execution-protocol",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Adds a deployment-owned execution-protocol prompt contribution to an agent preset, independent of the preset's persona row, with a settings page that edits the text without touching the profile patch.",
   "type": "module",
@@ -36,5 +36,8 @@
       ]
     }
   },
-  "license": "MIT"
+  "license": "MIT",
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  }
 }
